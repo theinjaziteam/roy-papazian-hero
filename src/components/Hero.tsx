@@ -5,17 +5,79 @@ import {
 } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 
-const SCENES = [
-  { src: "/shots/s1.png", num: "01", label: "The Entrance",      quote: ["Where every visit begins —", "and every detail", "is remembered."] },
-  { src: "/shots/s2.png", num: "02", label: "The Studio",         quote: ["Designed for focus.", "Crafted for precision.", "Built for you."] },
-  { src: "/shots/s3.png", num: "03", label: "Our Collection",     quote: ["Products we trust enough", "to put our name beside."] },
-  { src: "/shots/s4.png", num: "04", label: "Top Rated",          quote: ["The choices our clients", "have made for years,", "and will again."] },
-  { src: "/shots/s5.png", num: "05", label: "The New Wing",       quote: ["Expansion without", "compromise."] },
-  { src: "/shots/s6.png", num: "06", label: "The Hair Department",quote: ["Where colour, cut,", "and character", "converge."] },
-  { src: "/shots/s7.png", num: "07", label: "The Detail",         quote: ["The last centimetre", "separates a cut", "from a statement."] },
-  { src: "/shots/s8.png", num: "08", label: "The Colour Bar",     quote: ["Here, your colour story", "reaches its close —", "and a new one begins."] },
+type TextPos = "top-left" | "center" | "bottom-center" | "right" | "right-middle" | "left-middle";
+
+interface Scene {
+  src: string;
+  num: string;
+  label: string;
+  quote: string[];
+  textPos: TextPos;
+}
+
+const SCENES: Scene[] = [
+  { src: "/exterior.jpg",    num: "00", label: "Achrafieh",        quote: ["Roy Papazian", "Hair & Spa."],                                                                textPos: "center"       },
+  { src: "/shots/ext1.jpg",  num: "01", label: "The Address",      quote: ["Beydoun Street,", "Al Saadeh Building —", "find us here."],                                  textPos: "right"        },
+  { src: "/shots/ext2.jpg",  num: "02", label: "The Approach",     quote: ["A place you return to.", "Not because you must —", "because you want to."],                   textPos: "bottom-center"},
+  { src: "/shots/sv3.jpg",   num: "03", label: "The Frontage",     quote: ["Every neighbourhood", "has a landmark.", "This is ours."],                                    textPos: "left-middle"  },
+  { src: "/shots/ext3.jpg",  num: "04", label: "The Block",        quote: ["Every neighbourhood", "has a landmark.", "This is ours."],                                    textPos: "right-middle" },
+  { src: "/shots/ext4.jpg",  num: "05", label: "The Frontage",     quote: ["Where colour, cut,", "and character", "converge."],                                           textPos: "right-middle" },
+  { src: "/shots/ext5.jpg",  num: "06", label: "The Colour Bar",   quote: ["Here, your colour story", "reaches its close —", "and a new one begins."],                    textPos: "top-left"     },
 ];
 const N = SCENES.length;
+
+function getTextContainerStyle(pos: TextPos): React.CSSProperties {
+  const maxW = "clamp(300px, 48vw, 640px)";
+  switch (pos) {
+    case "center":
+      return {
+        position: "absolute", zIndex: 10,
+        top: "50%", left: "50%",
+        transform: "translate(-50%, -50%)",
+        maxWidth: maxW, textAlign: "center",
+      };
+    case "right":
+      return {
+        position: "absolute", zIndex: 10,
+        top: "clamp(60px, 7vh, 90px)", right: "clamp(32px, 6vw, 80px)",
+        maxWidth: maxW, textAlign: "right",
+      };
+    case "right-middle":
+      return {
+        position: "absolute", zIndex: 10,
+        top: "50%", right: "clamp(32px, 6vw, 80px)",
+        transform: "translateY(-50%)",
+        maxWidth: maxW, textAlign: "right",
+      };
+    case "bottom-center":
+      return {
+        position: "absolute", zIndex: 10,
+        bottom: "clamp(70px, 10vh, 120px)", left: "50%",
+        transform: "translateX(-50%)",
+        maxWidth: maxW, textAlign: "center",
+      };
+    case "left-middle":
+      return {
+        position: "absolute", zIndex: 10,
+        top: "50%", left: "clamp(32px, 6vw, 80px)",
+        transform: "translateY(-50%)",
+        maxWidth: maxW,
+      };
+    default: // top-left
+      return {
+        position: "absolute", zIndex: 10,
+        top: "clamp(60px, 7vh, 90px)", left: "clamp(32px, 6vw, 80px)",
+        maxWidth: maxW,
+      };
+  }
+}
+
+function getLabelRowStyle(pos: TextPos): React.CSSProperties {
+  const base: React.CSSProperties = { display: "flex", alignItems: "center", gap: "10px" };
+  if (pos === "center" || pos === "bottom-center") return { ...base, justifyContent: "center" };
+  if (pos === "right" || pos === "right-middle")   return { ...base, justifyContent: "flex-end" };
+  return base;
+}
 
 export default function Hero() {
   const ref = useRef<HTMLDivElement>(null);
@@ -31,14 +93,15 @@ export default function Hero() {
   });
 
   const navOp = useTransform(fi, [0, 0.5], [1, 0]);
+  const currentPos = SCENES[scene].textPos;
 
   return (
-    <div ref={ref} style={{ height: "920vh" }}>
+    <div ref={ref} style={{ height: "805vh" }}>
       <div
         className="sticky top-0 overflow-hidden"
         style={{ height: "100dvh", width: "100%" }}
       >
-        {/* ── Photos: pure crossfade, NO scale (preserves quality) ───── */}
+        {/* ── Photos ──────────────────────────────────────────────────── */}
         {SCENES.map((s, i) => (
           <div
             key={s.src}
@@ -58,7 +121,7 @@ export default function Hero() {
           </div>
         ))}
 
-        {/* ── Dark overlay — enriches photo, no cream wash ───────────── */}
+        {/* ── Dark overlay ────────────────────────────────────────────── */}
         <div
           style={{
             position: "absolute", inset: 0, zIndex: 3,
@@ -67,7 +130,7 @@ export default function Hero() {
           }}
         />
 
-        {/* ── Navbar ─────────────────────────────────────────────────── */}
+        {/* ── Navbar ──────────────────────────────────────────────────── */}
         <motion.nav
           style={{ opacity: navOp }}
           className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between px-8 sm:px-12 py-7"
@@ -80,33 +143,30 @@ export default function Hero() {
           </span>
         </motion.nav>
 
-        {/* ── Text — top left ─────────────────────────────────────────── */}
-        <div
-          className="absolute z-10"
-          style={{ top: "clamp(60px, 7vh, 90px)", left: "clamp(32px, 6vw, 80px)", maxWidth: "clamp(300px, 52vw, 680px)" }}
-        >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={scene}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.45 }}
-              style={{ display: "flex", flexDirection: "column", gap: "18px" }}
-            >
-              {/* Number + label */}
-              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+        {/* ── Text block — position changes per scene ──────────────────── */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={scene}
+            style={getTextContainerStyle(currentPos)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.45 }}
+          >
+            <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+              {/* Number + label row */}
+              <div style={getLabelRowStyle(currentPos)}>
                 <span className="font-mono text-[10px] tabular-nums" style={{ color: "rgba(240,236,230,0.45)", letterSpacing: "0.2em" }}>
                   {SCENES[scene].num}
                 </span>
                 <div style={{ width: "24px", height: "1px", background: "rgba(240,236,230,0.3)" }} />
-                <span className="font-display" style={{ color: "rgba(240,236,230,0.55)", letterSpacing: "0.16em", fontSize: "0.75rem", textTransform: "uppercase" }}>
+                <span className="font-display" style={{ color: "rgba(240,236,230,0.55)", letterSpacing: "0.24em", fontSize: "0.68rem", fontWeight: 700, textTransform: "uppercase" }}>
                   {SCENES[scene].label}
                 </span>
               </div>
 
-              {/* Quote lines — clip from below */}
-              <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+              {/* Quote lines */}
+              <div style={{ display: "flex", flexDirection: "column", gap: "0px" }}>
                 {SCENES[scene].quote.map((line, li) => (
                   <div key={li} style={{ overflow: "hidden" }}>
                     <motion.span
@@ -115,11 +175,11 @@ export default function Hero() {
                       transition={{ duration: 0.7, delay: 0.08 + li * 0.09, ease: [0.16, 1, 0.3, 1] }}
                       className="font-display block"
                       style={{
-                        fontSize: "clamp(2.6rem, 4.8vw, 5rem)",
+                        fontSize: "clamp(3.6rem, 6.5vw, 7.5rem)",
                         color: "#f0ece6",
-                        fontWeight: 400,
-                        lineHeight: 1.05,
-                        letterSpacing: "0.06em",
+                        fontWeight: 800,
+                        lineHeight: 0.88,
+                        letterSpacing: "0.02em",
                         textTransform: "uppercase",
                       }}
                     >
@@ -130,7 +190,12 @@ export default function Hero() {
               </div>
 
               {/* Progress dots */}
-              <div style={{ display: "flex", gap: "6px", alignItems: "center", marginTop: "4px" }}>
+              <div style={{
+                display: "flex", gap: "6px", alignItems: "center", marginTop: "4px",
+                justifyContent: (currentPos === "center" || currentPos === "bottom-center") ? "center"
+                  : (currentPos === "right" || currentPos === "right-middle") ? "flex-end"
+                  : "flex-start",
+              }}>
                 {SCENES.map((_, i) => (
                   <div
                     key={i}
@@ -144,11 +209,11 @@ export default function Hero() {
                   />
                 ))}
               </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
 
-        {/* ── Scroll indicator — center bottom ────────────────────────── */}
+        {/* ── Scroll indicator ────────────────────────────────────────── */}
         <motion.div
           style={{ opacity: useTransform(fi, [0, 0.12, N - 0.5, N - 0.1], [0, 1, 1, 0]) }}
           className="absolute bottom-9 left-1/2 -translate-x-1/2 z-10 pointer-events-none flex flex-col items-center gap-2"
@@ -169,47 +234,87 @@ export default function Hero() {
         {/* ── Exit ────────────────────────────────────────────────────── */}
         <motion.div
           style={{ opacity: useTransform(fi, [N - 0.12, N + 0.4], [0, 1]) }}
-          className="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-6 pointer-events-none"
+          className="absolute inset-0 z-20 pointer-events-none"
         >
           <div className="absolute inset-0" style={{ background: "#f0ece6" }} />
 
-          <div className="relative z-10 flex flex-col items-center gap-6" style={{ pointerEvents: exit ? "auto" : "none" }}>
-            <div style={{ width: "36px", height: "1px", background: "rgba(60,35,20,0.22)" }} />
-
-            <h2
-              className="font-display"
-              style={{ fontSize: "clamp(2.4rem, 5vw, 4.5rem)", color: "rgba(60,35,20,0.88)", fontWeight: 400, lineHeight: 1.05, letterSpacing: "0.01em" }}
-            >
-              Ready to experience<br />this in person?
-            </h2>
-
-            <p style={{ fontSize: "13px", color: "rgba(60,35,20,0.4)", letterSpacing: "0.03em" }}>
-              Beydoun Street, Al Saadeh Building — Achrafieh, Beirut
-            </p>
-
-            <motion.a
-              href="#reserve"
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              style={{
-                display: "flex", alignItems: "center", gap: "10px",
-                border: "1px solid rgba(60,35,20,0.28)",
-                color: "rgba(60,35,20,0.82)",
-                borderRadius: "999px",
-                padding: "9px 22px 9px 10px",
-                fontSize: "12px", letterSpacing: "0.08em",
-                textDecoration: "none",
-              }}
-            >
-              <span style={{
-                width: "26px", height: "26px", borderRadius: "50%",
-                background: "rgba(60,35,20,0.07)",
-                display: "flex", alignItems: "center", justifyContent: "center",
-              }}>
-                <ArrowUpRight style={{ width: "13px", height: "13px" }} />
+          <div
+            className="relative z-10 h-full flex flex-col justify-between"
+            style={{
+              padding: "clamp(32px, 5vw, 64px)",
+              pointerEvents: exit ? "auto" : "none",
+            }}
+          >
+            {/* Top row — wordmark */}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+              <span
+                className="font-display"
+                style={{ fontSize: "1rem", color: "rgba(60,35,20,0.35)", fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase" }}
+              >
+                Roy Papazian
               </span>
-              Reserve your visit
-            </motion.a>
+              <span
+                style={{ fontSize: "10px", color: "rgba(60,35,20,0.3)", letterSpacing: "0.22em", textTransform: "uppercase" }}
+              >
+                Achrafieh · Beirut
+              </span>
+            </div>
+
+            {/* Centre — giant headline */}
+            <div style={{ flex: 1, display: "flex", alignItems: "center" }}>
+              <h2
+                className="font-display"
+                style={{
+                  fontSize: "clamp(4.5rem, 11vw, 12rem)",
+                  color: "rgba(60,35,20,0.88)",
+                  fontWeight: 800,
+                  lineHeight: 0.86,
+                  letterSpacing: "0.01em",
+                  textTransform: "uppercase",
+                  maxWidth: "16ch",
+                }}
+              >
+                Ready to<br />experience<br />this in<br />person?
+              </h2>
+            </div>
+
+            {/* Bottom row — address + CTA */}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: "24px", flexWrap: "wrap" }}>
+              <div>
+                <p
+                  className="font-display"
+                  style={{ fontSize: "clamp(0.75rem, 1.2vw, 1rem)", color: "rgba(60,35,20,0.45)", letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 600, lineHeight: 1.5 }}
+                >
+                  Beydoun Street<br />Al Saadeh Building<br />Achrafieh, Beirut
+                </p>
+              </div>
+
+              <motion.a
+                href="#reserve"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                style={{
+                  display: "flex", alignItems: "center", gap: "12px",
+                  border: "1px solid rgba(60,35,20,0.3)",
+                  color: "rgba(60,35,20,0.85)",
+                  borderRadius: "999px",
+                  padding: "12px 28px 12px 12px",
+                  fontSize: "11px", letterSpacing: "0.12em",
+                  textDecoration: "none", textTransform: "uppercase",
+                  fontWeight: 600,
+                }}
+              >
+                <span style={{
+                  width: "32px", height: "32px", borderRadius: "50%",
+                  background: "rgba(60,35,20,0.08)",
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  flexShrink: 0,
+                }}>
+                  <ArrowUpRight style={{ width: "15px", height: "15px" }} />
+                </span>
+                Reserve your visit
+              </motion.a>
+            </div>
           </div>
         </motion.div>
 

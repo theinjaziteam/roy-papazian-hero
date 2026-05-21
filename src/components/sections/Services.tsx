@@ -9,7 +9,7 @@ const SERVICES = [
 
 export default function Services() {
   return (
-    <section className="px-7 sm:px-12 py-20 sm:py-28" style={{ borderTop: "1px solid rgba(60,35,20,0.08)" }}>
+    <section className="px-7 sm:px-12 py-20 sm:py-28" style={{ background: "#f0ece6", borderTop: "1px solid rgba(60,35,20,0.14)" }}>
       <motion.p
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
@@ -21,7 +21,7 @@ export default function Services() {
         Services
       </motion.p>
 
-      <div style={{ borderTop: "1px solid rgba(60,35,20,0.08)" }}>
+      <div style={{ borderTop: "1px solid rgba(60,35,20,0.14)" }}>
         {SERVICES.map((s, i) => (
           <motion.div
             key={s.title}
@@ -30,7 +30,7 @@ export default function Services() {
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.5, delay: i * 0.06 }}
             className="flex items-start gap-8 sm:gap-14 py-7 sm:py-9"
-            style={{ borderBottom: "1px solid rgba(60,35,20,0.08)" }}
+            style={{ borderBottom: "1px solid rgba(60,35,20,0.14)" }}
           >
             <span
               className="font-display italic shrink-0 w-8 text-right"
