@@ -100,7 +100,7 @@ export default function Hero() {
                   {SCENES[scene].num}
                 </span>
                 <div style={{ width: "24px", height: "1px", background: "rgba(240,236,230,0.3)" }} />
-                <span className="text-[10px] uppercase" style={{ color: "rgba(240,236,230,0.5)", letterSpacing: "0.18em" }}>
+                <span className="font-display" style={{ color: "rgba(240,236,230,0.55)", letterSpacing: "0.16em", fontSize: "0.75rem", textTransform: "uppercase" }}>
                   {SCENES[scene].label}
                 </span>
               </div>
@@ -119,7 +119,8 @@ export default function Hero() {
                         color: "#f0ece6",
                         fontWeight: 400,
                         lineHeight: 1.05,
-                        letterSpacing: "0.01em",
+                        letterSpacing: "0.06em",
+                        textTransform: "uppercase",
                       }}
                     >
                       {line}
@@ -146,6 +147,61 @@ export default function Hero() {
             </motion.div>
           </AnimatePresence>
         </div>
+
+        {/* ── Center arc CTA ─────────────────────────────────────────── */}
+        <motion.div
+          style={{
+            position: "absolute",
+            left: "50%", top: "50%",
+            translateX: "-50%", translateY: "-50%",
+            zIndex: 10,
+            opacity: useTransform(fi, [0, 0.15, N - 0.3, N - 0.05], [0, 1, 1, 0]),
+          }}
+        >
+          <motion.a
+            href="#reserve"
+            animate={{ y: [0, -5, 0] }}
+            transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
+            whileHover={{ scale: 1.06 }}
+            whileTap={{ scale: 0.96 }}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "14px",
+              background: "rgba(15,10,6,0.55)",
+              backdropFilter: "blur(14px)",
+              WebkitBackdropFilter: "blur(14px)",
+              border: "1px solid rgba(240,236,230,0.22)",
+              borderRadius: "999px",
+              padding: "12px 28px 12px 12px",
+              textDecoration: "none",
+              cursor: "pointer",
+            }}
+          >
+            {/* Circle icon */}
+            <span style={{
+              width: "38px", height: "38px", borderRadius: "50%",
+              background: "rgba(240,236,230,0.92)",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              flexShrink: 0,
+            }}>
+              <ArrowUpRight style={{ width: "16px", height: "16px", color: "rgba(30,20,12,0.85)" }} />
+            </span>
+            <span
+              className="font-display"
+              style={{
+                color: "#f0ece6",
+                fontSize: "clamp(0.85rem, 1.1vw, 1rem)",
+                fontWeight: 400,
+                letterSpacing: "0.16em",
+                textTransform: "uppercase",
+                whiteSpace: "nowrap",
+              }}
+            >
+              Reserve Your Visit
+            </span>
+          </motion.a>
+        </motion.div>
 
         {/* ── Scroll nudge ────────────────────────────────────────────── */}
         <motion.div
