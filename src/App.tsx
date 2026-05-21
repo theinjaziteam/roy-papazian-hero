@@ -6,12 +6,17 @@ import Booking from "./components/sections/Booking";
 
 export default function App() {
   return (
-    <main style={{ background: "#0c0905" }}>
-      <Hero />
-      <Marquee />
-      <Manifesto />
-      <Services />
-      <Booking />
-    </main>
+    <>
+      {/* Film grain overlay */}
+      <div id="grain" aria-hidden="true" />
+
+      <main style={{ background: "#f0ece6" }}>
+        <Hero />
+        <Marquee />
+        <Manifesto />
+        <Services />
+        <Booking />
+      </main>
+    </>
   );
 }
