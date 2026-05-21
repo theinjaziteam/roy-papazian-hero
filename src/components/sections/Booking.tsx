@@ -3,53 +3,51 @@ import { ArrowUpRight } from "lucide-react";
 
 export default function Booking() {
   return (
-    <section className="bg-[rgba(60,35,20,0.95)] px-5 sm:px-8 md:px-14 py-24 md:py-32 flex flex-col md:flex-row items-start md:items-end justify-between gap-10">
-      <div>
+    <section
+      className="px-6 sm:px-10 py-24 sm:py-32 flex flex-col md:flex-row items-start md:items-end justify-between gap-12"
+      style={{ borderTop: "1px solid rgba(240,236,230,0.08)" }}
+    >
+      <div className="max-w-lg">
         <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.55 }}
-          className="text-[11px] uppercase tracking-[0.18em] text-white/40 mb-6"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.5 }}
+          className="text-[11px] uppercase tracking-[0.22em] mb-6"
+          style={{ color: "#c9a96e" }}
         >
           Reserve your visit
         </motion.p>
-
         <motion.h2
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.65, delay: 0.06 }}
-          className="text-[clamp(2rem,5vw,3.5rem)] font-normal tracking-tight text-white leading-[1.08] max-w-md"
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.75, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+          className="font-display italic leading-[1.05]"
+          style={{ fontSize: "clamp(2rem,5vw,4rem)", color: "#f0ece6", fontWeight: 300 }}
         >
-          Ready when<br />you are.
+          When you are ready,<br />we are here.
         </motion.h2>
-
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.55, delay: 0.12 }}
-          className="mt-4 text-[0.9rem] text-white/55 max-w-sm leading-relaxed"
-        >
-          Beydoun Street, Al Saadeh Building, 1st Floor —<br />
-          facing ABC Aishti, Achrafieh, Beirut.
-        </motion.p>
       </div>
 
       <motion.button
-        initial={{ opacity: 0, scale: 0.96 }}
-        whileInView={{ opacity: 1, scale: 1 }}
-        viewport={{ once: true, margin: "-80px" }}
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true, margin: "-60px" }}
         transition={{ duration: 0.5, delay: 0.15 }}
         whileHover={{ scale: 1.03 }}
         whileTap={{ scale: 0.97 }}
-        className="flex items-center gap-3 bg-[#f0ece6] text-[rgba(60,35,20,0.95)] rounded-full pl-3 pr-6 py-3 shrink-0"
+        className="flex items-center gap-3 text-[12px] rounded-full pl-3 pr-6 py-3 shrink-0 tracking-wide transition-all"
+        style={{
+          border: "1px solid rgba(201,169,110,0.4)",
+          color: "#c9a96e",
+          background: "rgba(201,169,110,0.06)",
+        }}
       >
-        <div className="bg-[rgba(60,35,20,0.12)] p-1.5 rounded-full">
-          <ArrowUpRight className="w-4 h-4 text-[rgba(60,35,20,0.8)]" />
+        <div className="p-1.5 rounded-full" style={{ background: "rgba(201,169,110,0.12)" }}>
+          <ArrowUpRight className="w-3.5 h-3.5" />
         </div>
-        <span className="text-[0.9rem] font-normal">Book an appointment</span>
+        Book an appointment
       </motion.button>
     </section>
   );

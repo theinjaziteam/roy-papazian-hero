@@ -23,13 +23,11 @@ export default function Hero() {
     offset: ["start start", "end end"],
   });
 
-  // Measure the strip width after mount so translation is exact
   useEffect(() => {
     const measure = () => {
       if (!stripRef.current) return;
       const stripW = stripRef.current.scrollWidth;
       const vpW = window.innerWidth;
-      // End position: last photo right edge sits ~40px from right
       setXEnd(-(stripW - vpW + 40));
     };
     requestAnimationFrame(measure);
@@ -37,25 +35,20 @@ export default function Hero() {
     return () => window.removeEventListener("resize", measure);
   }, []);
 
-  // Strip: starts with 40px left offset, ends fully scrolled
   const x = useTransform(scrollYProgress, [0.04, 0.94], [40, xEnd]);
 
-  // Headline words stagger on load
-  const headlineWords = ["Roy", "Papazian"];
-
   return (
-    // 580vh gives ~72vh per photo — deliberate, unhurried pace
     <div ref={containerRef} style={{ height: "580vh" }}>
-      <div className="sticky top-0 h-[100dvh] bg-[#f0ece6] overflow-hidden flex flex-col">
+      <div className="sticky top-0 h-[100dvh] overflow-hidden flex flex-col" style={{ background: "#0c0905" }}>
 
-        {/* ── Navbar ──────────────────────────────────────────────── */}
-        <nav className="flex items-center justify-between px-6 sm:px-10 py-5 shrink-0">
-          <span className="text-[13px] tracking-tight text-[rgba(60,35,20,0.5)]">
+        {/* ── Navbar ─────────────────────────────────────────────── */}
+        <nav className="flex items-center justify-between px-6 sm:px-10 py-5 shrink-0 z-10">
+          <span className="text-[11px] uppercase tracking-[0.22em]" style={{ color: "rgba(240,236,230,0.35)" }}>
             Achrafieh · Beirut
           </span>
-          <ul className="hidden md:flex items-center gap-8 text-[13px] text-[rgba(60,35,20,0.7)]">
+          <ul className="hidden md:flex items-center gap-8 text-[12px]" style={{ color: "rgba(240,236,230,0.55)" }}>
             {["Services", "Colour", "Spa", "Gallery"].map((item) => (
-              <li key={item} className="cursor-pointer hover:text-[rgba(60,35,20,1)] transition-colors">
+              <li key={item} className="cursor-pointer transition-colors hover:text-[#f0ece6] tracking-wide">
                 {item}
               </li>
             ))}
@@ -63,40 +56,55 @@ export default function Hero() {
           <motion.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.97 }}
-            className="flex items-center gap-2 bg-[rgba(60,35,20,0.9)] text-white text-[12px] rounded-full pl-2 pr-4 py-2 hover:bg-[rgba(60,35,20,1)] transition-colors"
+            className="flex items-center gap-2 text-[11px] rounded-full pl-2 pr-4 py-2 tracking-wide"
+            style={{
+              background: "rgba(201,169,110,0.12)",
+              border: "1px solid rgba(201,169,110,0.35)",
+              color: "#c9a96e",
+            }}
           >
-            <div className="bg-white/20 p-1 rounded-full">
-              <ArrowUpRight className="w-3.5 h-3.5" />
+            <div className="p-1 rounded-full" style={{ background: "rgba(201,169,110,0.2)" }}>
+              <ArrowUpRight className="w-3 h-3" />
             </div>
-            Book Now
+            Reserve
           </motion.button>
         </nav>
 
-        {/* ── Headline ─────────────────────────────────────────────── */}
-        <div className="px-6 sm:px-10 pb-5 sm:pb-7 shrink-0">
+        {/* ── Headline ───────────────────────────────────────────── */}
+        <div className="px-6 sm:px-10 pb-5 sm:pb-8 shrink-0">
           <div className="overflow-hidden">
             <motion.h1
-              initial={{ y: "100%" }}
+              initial={{ y: "105%" }}
               animate={{ y: "0%" }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              className="text-[clamp(2.8rem,7vw,6rem)] font-normal tracking-[-0.03em] text-[rgba(60,35,20,0.95)] leading-[0.95]"
+              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+              className="font-display leading-[0.92] tracking-[-0.01em]"
+              style={{
+                fontSize: "clamp(3rem,7.5vw,6.5rem)",
+                color: "#f0ece6",
+                fontWeight: 300,
+              }}
             >
-              {headlineWords.join(" ")}
+              Roy Papazian
             </motion.h1>
           </div>
           <div className="overflow-hidden">
             <motion.p
-              initial={{ y: "100%" }}
+              initial={{ y: "105%" }}
               animate={{ y: "0%" }}
-              transition={{ duration: 0.7, delay: 0.07, ease: [0.16, 1, 0.3, 1] }}
-              className="text-[clamp(2.8rem,7vw,6rem)] font-normal tracking-[-0.03em] text-[rgba(60,35,20,0.28)] leading-[0.95]"
+              transition={{ duration: 0.9, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+              className="font-display italic leading-[0.92] tracking-[-0.01em]"
+              style={{
+                fontSize: "clamp(3rem,7.5vw,6.5rem)",
+                color: "rgba(201,169,110,0.65)",
+                fontWeight: 300,
+              }}
             >
               Hair & Spa.
             </motion.p>
           </div>
         </div>
 
-        {/* ── Horizontal photo strip ────────────────────────────────── */}
+        {/* ── Horizontal photo strip ─────────────────────────────── */}
         <div className="flex-1 overflow-hidden relative min-h-0">
           <motion.div
             ref={stripRef}
@@ -106,12 +114,15 @@ export default function Hero() {
             {SCENES.map((scene) => (
               <div
                 key={scene.src}
-                className="shrink-0 flex flex-col gap-2.5 w-[76vw] sm:w-[42vw] md:w-[36vw]"
+                className="shrink-0 flex flex-col gap-3 w-[76vw] sm:w-[42vw] md:w-[36vw]"
               >
-                {/* Photo — height fills the strip area minus label */}
+                {/* Photo */}
                 <div
-                  className="rounded-xl sm:rounded-2xl overflow-hidden w-full bg-[rgba(60,35,20,0.06)]"
-                  style={{ height: "calc(100dvh - 260px)" }}
+                  className="w-full rounded-xl sm:rounded-2xl overflow-hidden"
+                  style={{
+                    height: "calc(100dvh - 270px)",
+                    background: "rgba(240,236,230,0.04)",
+                  }}
                 >
                   <img
                     src={scene.src}
@@ -121,31 +132,65 @@ export default function Hero() {
                   />
                 </div>
 
-                {/* Label row */}
+                {/* Label */}
                 <div className="flex items-center gap-3 px-0.5">
-                  <span className="text-[10px] font-mono text-[rgba(60,35,20,0.3)] tracking-widest tabular-nums">
+                  <span
+                    className="text-[10px] font-mono tabular-nums tracking-widest"
+                    style={{ color: "#c9a96e" }}
+                  >
                     {scene.num}
                   </span>
-                  <span className="w-px h-3 bg-[rgba(60,35,20,0.2)]" />
-                  <span className="text-[14px] sm:text-[15px] text-[rgba(60,35,20,0.8)] tracking-tight">
+                  <span
+                    className="w-px h-3"
+                    style={{ background: "rgba(240,236,230,0.15)" }}
+                  />
+                  <span
+                    className="text-[14px] sm:text-[15px] tracking-tight"
+                    style={{ color: "rgba(240,236,230,0.75)" }}
+                  >
                     {scene.title}
                   </span>
                 </div>
               </div>
             ))}
 
-            {/* End card — CTA */}
-            <div className="shrink-0 w-[76vw] sm:w-[42vw] md:w-[36vw] flex flex-col justify-center items-start gap-5 px-4">
-              <p className="text-[clamp(1.6rem,3.5vw,2.8rem)] font-normal tracking-tight text-[rgba(60,35,20,0.9)] leading-[1.1]">
+            {/* End CTA card */}
+            <div
+              className="shrink-0 w-[76vw] sm:w-[42vw] md:w-[36vw] flex flex-col justify-center items-start gap-6 px-6 rounded-xl sm:rounded-2xl"
+              style={{
+                height: "calc(100dvh - 270px)",
+                border: "1px solid rgba(201,169,110,0.18)",
+              }}
+            >
+              <p
+                className="font-display italic leading-[1.05]"
+                style={{
+                  fontSize: "clamp(1.6rem,3.5vw,2.8rem)",
+                  color: "#f0ece6",
+                  fontWeight: 300,
+                }}
+              >
                 Ready to experience it<br />in person?
+              </p>
+              <p
+                className="text-[13px] leading-relaxed max-w-[260px]"
+                style={{ color: "rgba(240,236,230,0.45)" }}
+              >
+                Beydoun Street, Al Saadeh Building —
+                facing ABC Aishti, Achrafieh.
               </p>
               <motion.button
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
-                className="flex items-center gap-3 border border-[rgba(60,35,20,0.25)] text-[rgba(60,35,20,0.85)] text-[13px] rounded-full pl-2.5 pr-5 py-2.5 hover:border-[rgba(60,35,20,0.6)] transition-colors"
+                className="flex items-center gap-2.5 text-[12px] rounded-full pl-2.5 pr-5 py-2.5 tracking-wide transition-all"
+                style={{
+                  background: "rgba(201,169,110,0.1)",
+                  border: "1px solid rgba(201,169,110,0.4)",
+                  color: "#c9a96e",
+                }}
               >
-                <div className="bg-[rgba(60,35,20,0.08)] p-1 rounded-full">
-                  <ArrowUpRight className="w-4 h-4 text-[rgba(60,35,20,0.7)]" />
+                <div className="p-1 rounded-full" style={{ background: "rgba(201,169,110,0.15)" }}>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
                 </div>
                 Book an appointment
               </motion.button>
@@ -153,11 +198,14 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        {/* ── Scroll progress line ──────────────────────────────────── */}
-        <div className="shrink-0 h-px mx-6 sm:mx-10 mb-4 bg-[rgba(60,35,20,0.08)] overflow-hidden">
+        {/* ── Progress line ──────────────────────────────────────── */}
+        <div
+          className="shrink-0 h-px mx-6 sm:mx-10 mb-4 overflow-hidden"
+          style={{ background: "rgba(240,236,230,0.07)" }}
+        >
           <motion.div
-            className="h-full bg-[rgba(60,35,20,0.35)] origin-left"
-            style={{ scaleX: scrollYProgress }}
+            className="h-full origin-left"
+            style={{ scaleX: scrollYProgress, background: "rgba(201,169,110,0.5)" }}
           />
         </div>
 
