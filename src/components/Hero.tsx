@@ -148,70 +148,21 @@ export default function Hero() {
           </AnimatePresence>
         </div>
 
-        {/* ── Center arc CTA ─────────────────────────────────────────── */}
+        {/* ── Scroll indicator — center bottom ────────────────────────── */}
         <motion.div
-          style={{
-            position: "absolute",
-            left: "50%", top: "50%",
-            translateX: "-50%", translateY: "-50%",
-            zIndex: 10,
-            opacity: useTransform(fi, [0, 0.15, N - 0.3, N - 0.05], [0, 1, 1, 0]),
-          }}
+          style={{ opacity: useTransform(fi, [0, 0.12, N - 0.5, N - 0.1], [0, 1, 1, 0]) }}
+          className="absolute bottom-9 left-1/2 -translate-x-1/2 z-10 pointer-events-none flex flex-col items-center gap-2"
         >
-          <motion.a
-            href="#reserve"
-            animate={{ y: [0, -5, 0] }}
-            transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
-            whileHover={{ scale: 1.06 }}
-            whileTap={{ scale: 0.96 }}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "14px",
-              background: "rgba(15,10,6,0.55)",
-              backdropFilter: "blur(14px)",
-              WebkitBackdropFilter: "blur(14px)",
-              border: "1px solid rgba(240,236,230,0.22)",
-              borderRadius: "999px",
-              padding: "12px 28px 12px 12px",
-              textDecoration: "none",
-              cursor: "pointer",
-            }}
+          <span
+            className="font-display"
+            style={{ color: "rgba(240,236,230,0.45)", fontSize: "0.65rem", letterSpacing: "0.28em", textTransform: "uppercase" }}
           >
-            {/* Circle icon */}
-            <span style={{
-              width: "38px", height: "38px", borderRadius: "50%",
-              background: "rgba(240,236,230,0.92)",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              flexShrink: 0,
-            }}>
-              <ArrowUpRight style={{ width: "16px", height: "16px", color: "rgba(30,20,12,0.85)" }} />
-            </span>
-            <span
-              className="font-display"
-              style={{
-                color: "#f0ece6",
-                fontSize: "clamp(0.85rem, 1.1vw, 1rem)",
-                fontWeight: 400,
-                letterSpacing: "0.16em",
-                textTransform: "uppercase",
-                whiteSpace: "nowrap",
-              }}
-            >
-              Reserve Your Visit
-            </span>
-          </motion.a>
-        </motion.div>
-
-        {/* ── Scroll nudge ────────────────────────────────────────────── */}
-        <motion.div
-          style={{ opacity: useTransform(fi, [0, 0.1, 0.9, 1.0], [1, 1, 1, 0]) }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 pointer-events-none"
-        >
+            Scroll
+          </span>
           <motion.div
-            animate={{ y: [0, 6, 0] }}
-            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-            style={{ width: "1px", height: "30px", background: "linear-gradient(to bottom, rgba(240,236,230,0.4), transparent)" }}
+            animate={{ scaleY: [1, 0, 1], originY: 0 }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+            style={{ width: "1px", height: "36px", background: "linear-gradient(to bottom, rgba(240,236,230,0.5), transparent)", transformOrigin: "top" }}
           />
         </motion.div>
 
