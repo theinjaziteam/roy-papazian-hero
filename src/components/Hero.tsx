@@ -1,213 +1,193 @@
-import { useRef, useState, useEffect } from "react";
-import { motion, useScroll, useTransform } from "motion/react";
+import { useRef, useState } from "react";
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useMotionValueEvent,
+  type MotionValue,
+} from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 
 const SCENES = [
-  { src: "/shots/s1.png", num: "01", title: "The Entrance" },
-  { src: "/shots/s2.png", num: "02", title: "The Studio" },
-  { src: "/shots/s3.png", num: "03", title: "Our Collection" },
-  { src: "/shots/s4.png", num: "04", title: "Curated Products" },
-  { src: "/shots/s5.png", num: "05", title: "The New Wing" },
-  { src: "/shots/s6.png", num: "06", title: "The Floor" },
-  { src: "/shots/s7.png", num: "07", title: "The Detail" },
-  { src: "/shots/s8.png", num: "08", title: "Colour Bar" },
-];
+  { src: "/shots/s1.png", title: "Welcome to\nRoy Papazian", sub: "Achrafieh's finest hair atelier.", type: "normal"  },
+  { src: "/shots/s2.png", title: "Our Studio",               sub: null,                               type: "propel"  },
+  { src: "/shots/s3.png", title: "Our Collection",           sub: "Curated for the discerning.",      type: "propel"  },
+  { src: "/shots/s4.png", title: "Top Rated",                sub: "The choices you return for.",      type: "turn"    },
+  { src: "/shots/s5.png", title: "The New Wing",             sub: null,                               type: "normal"  },
+  { src: "/shots/s6.png", title: "The Hair\nDepartment",     sub: "Preparing you for what's next.",   type: "normal"  },
+  { src: "/shots/s7.png", title: "The Detail",               sub: "Every cut, intentional.",          type: "normal"  },
+  { src: "/shots/s8.png", title: "The Colour Bar",           sub: "Our journey comes to a close.",    type: "exit"    },
+] as const;
 
-export default function Hero() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const stripRef = useRef<HTMLDivElement>(null);
-  const [xEnd, setXEnd] = useState(-3400);
+type Scene = typeof SCENES[number];
+const N = SCENES.length;
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"],
-  });
-
-  useEffect(() => {
-    const measure = () => {
-      if (!stripRef.current) return;
-      const stripW = stripRef.current.scrollWidth;
-      const vpW = window.innerWidth;
-      setXEnd(-(stripW - vpW + 40));
-    };
-    requestAnimationFrame(measure);
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, []);
-
-  const x = useTransform(scrollYProgress, [0.04, 0.94], [40, xEnd]);
+// ─── One component per photo — keeps hooks at component level ─────────────────
+function PhotoLayer({ scene, i, fi }: { scene: Scene; i: number; fi: MotionValue<number> }) {
+  const maxScale = scene.type === "propel" ? 2.2 : 1.14;
+  const scale    = useTransform(fi, [i, i + 0.99], [1.0, maxScale]);
+  const opacity  = useTransform(fi, [i - 0.28, i - 0.01, i + 0.82, i + 1.08], [0, 1, 1, 0]);
+  const rotateY  = scene.type === "turn"
+    ? useTransform(fi, [i - 0.4, i, i + 0.12], [-14, -3, 0])
+    : useTransform(fi, [0], [0]);
 
   return (
-    <div ref={containerRef} style={{ height: "580vh" }}>
-      <div className="sticky top-0 h-[100dvh] overflow-hidden flex flex-col" style={{ background: "#0c0905" }}>
+    <motion.div
+      className="absolute inset-0"
+      style={{ scale, opacity, rotateY, transformPerspective: 1100, zIndex: i + 2 }}
+    >
+      <img src={scene.src} alt={scene.title.replace("\n", " ")}
+        className="w-full h-full object-cover object-center" draggable={false} />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/65" />
+    </motion.div>
+  );
+}
 
-        {/* ── Navbar ─────────────────────────────────────────────── */}
-        <nav className="flex items-center justify-between px-6 sm:px-10 py-5 shrink-0 z-10">
-          <span className="text-[11px] uppercase tracking-[0.22em]" style={{ color: "rgba(240,236,230,0.35)" }}>
-            Achrafieh · Beirut
-          </span>
-          <ul className="hidden md:flex items-center gap-8 text-[12px]" style={{ color: "rgba(240,236,230,0.55)" }}>
-            {["Services", "Colour", "Spa", "Gallery"].map((item) => (
-              <li key={item} className="cursor-pointer transition-colors hover:text-[#f0ece6] tracking-wide">
-                {item}
-              </li>
-            ))}
-          </ul>
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.97 }}
-            className="flex items-center gap-2 text-[11px] rounded-full pl-2 pr-4 py-2 tracking-wide"
+// ─── Title overlay per scene ──────────────────────────────────────────────────
+function TitleLayer({ scene, i, fi }: { scene: Scene; i: number; fi: MotionValue<number> }) {
+  const hold    = scene.type === "propel" ? 0.38 : 0.68;
+  const opacity = useTransform(fi, [i, i + 0.1, i + hold, i + hold + 0.14], [0, 1, 1, 0]);
+  const y       = useTransform(fi, [i, i + 0.12], [32, 0]);
+  const subOp   = useTransform(fi, [i + 0.12, i + 0.26, i + hold, i + hold + 0.12], [0, 1, 1, 0]);
+  const subY    = useTransform(fi, [i + 0.12, i + 0.26], [16, 0]);
+  const lines   = scene.title.split("\n");
+
+  return (
+    <motion.div
+      className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 pointer-events-none"
+      style={{ opacity, zIndex: N + 10 + i }}
+    >
+      <motion.div style={{ y }}>
+        {lines.map((line, li) => (
+          <div
+            key={li}
+            className="font-display italic block leading-[0.96]"
             style={{
-              background: "rgba(201,169,110,0.12)",
-              border: "1px solid rgba(201,169,110,0.35)",
-              color: "#c9a96e",
+              fontSize: lines.length > 1 && li === 0
+                ? "clamp(2.2rem,6vw,5rem)"
+                : "clamp(3rem,8.5vw,7.5rem)",
+              color: "#f0ece6",
+              fontWeight: 300,
             }}
           >
-            <div className="p-1 rounded-full" style={{ background: "rgba(201,169,110,0.2)" }}>
-              <ArrowUpRight className="w-3 h-3" />
-            </div>
-            Reserve
-          </motion.button>
-        </nav>
-
-        {/* ── Headline ───────────────────────────────────────────── */}
-        <div className="px-6 sm:px-10 pb-5 sm:pb-8 shrink-0">
-          <div className="overflow-hidden">
-            <motion.h1
-              initial={{ y: "105%" }}
-              animate={{ y: "0%" }}
-              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-              className="font-display leading-[0.92] tracking-[-0.01em]"
-              style={{
-                fontSize: "clamp(3rem,7.5vw,6.5rem)",
-                color: "#f0ece6",
-                fontWeight: 300,
-              }}
-            >
-              Roy Papazian
-            </motion.h1>
+            {line}
           </div>
-          <div className="overflow-hidden">
-            <motion.p
-              initial={{ y: "105%" }}
-              animate={{ y: "0%" }}
-              transition={{ duration: 0.9, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="font-display italic leading-[0.92] tracking-[-0.01em]"
-              style={{
-                fontSize: "clamp(3rem,7.5vw,6.5rem)",
-                color: "rgba(201,169,110,0.65)",
-                fontWeight: 300,
-              }}
-            >
-              Hair & Spa.
-            </motion.p>
-          </div>
-        </div>
+        ))}
+      </motion.div>
 
-        {/* ── Horizontal photo strip ─────────────────────────────── */}
-        <div className="flex-1 overflow-hidden relative min-h-0">
-          <motion.div
-            ref={stripRef}
-            className="absolute inset-0 flex items-start gap-3 sm:gap-4 pt-1"
-            style={{ x }}
-          >
-            {SCENES.map((scene) => (
-              <div
-                key={scene.src}
-                className="shrink-0 flex flex-col gap-3 w-[76vw] sm:w-[42vw] md:w-[36vw]"
-              >
-                {/* Photo */}
-                <div
-                  className="w-full rounded-xl sm:rounded-2xl overflow-hidden"
-                  style={{
-                    height: "calc(100dvh - 270px)",
-                    background: "rgba(240,236,230,0.04)",
-                  }}
-                >
-                  <img
-                    src={scene.src}
-                    alt={scene.title}
-                    className="w-full h-full object-cover object-center"
-                    draggable={false}
-                  />
-                </div>
-
-                {/* Label */}
-                <div className="flex items-center gap-3 px-0.5">
-                  <span
-                    className="text-[10px] font-mono tabular-nums tracking-widest"
-                    style={{ color: "#c9a96e" }}
-                  >
-                    {scene.num}
-                  </span>
-                  <span
-                    className="w-px h-3"
-                    style={{ background: "rgba(240,236,230,0.15)" }}
-                  />
-                  <span
-                    className="text-[14px] sm:text-[15px] tracking-tight"
-                    style={{ color: "rgba(240,236,230,0.75)" }}
-                  >
-                    {scene.title}
-                  </span>
-                </div>
-              </div>
-            ))}
-
-            {/* End CTA card */}
-            <div
-              className="shrink-0 w-[76vw] sm:w-[42vw] md:w-[36vw] flex flex-col justify-center items-start gap-6 px-6 rounded-xl sm:rounded-2xl"
-              style={{
-                height: "calc(100dvh - 270px)",
-                border: "1px solid rgba(201,169,110,0.18)",
-              }}
-            >
-              <p
-                className="font-display italic leading-[1.05]"
-                style={{
-                  fontSize: "clamp(1.6rem,3.5vw,2.8rem)",
-                  color: "#f0ece6",
-                  fontWeight: 300,
-                }}
-              >
-                Ready to experience it<br />in person?
-              </p>
-              <p
-                className="text-[13px] leading-relaxed max-w-[260px]"
-                style={{ color: "rgba(240,236,230,0.45)" }}
-              >
-                Beydoun Street, Al Saadeh Building —
-                facing ABC Aishti, Achrafieh.
-              </p>
-              <motion.button
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                className="flex items-center gap-2.5 text-[12px] rounded-full pl-2.5 pr-5 py-2.5 tracking-wide transition-all"
-                style={{
-                  background: "rgba(201,169,110,0.1)",
-                  border: "1px solid rgba(201,169,110,0.4)",
-                  color: "#c9a96e",
-                }}
-              >
-                <div className="p-1 rounded-full" style={{ background: "rgba(201,169,110,0.15)" }}>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </div>
-                Book an appointment
-              </motion.button>
-            </div>
-          </motion.div>
-        </div>
-
-        {/* ── Progress line ──────────────────────────────────────── */}
-        <div
-          className="shrink-0 h-px mx-6 sm:mx-10 mb-4 overflow-hidden"
-          style={{ background: "rgba(240,236,230,0.07)" }}
+      {scene.sub && (
+        <motion.p
+          className="mt-4 text-[11px] sm:text-[13px] uppercase tracking-[0.22em]"
+          style={{ y: subY, opacity: subOp, color: "rgba(201,169,110,0.8)" }}
         >
+          {scene.sub}
+        </motion.p>
+      )}
+    </motion.div>
+  );
+}
+
+// ─── Main ─────────────────────────────────────────────────────────────────────
+export default function Hero() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [fv, setFv] = useState(0);
+
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const fi = useTransform(scrollYProgress, [0.01, 0.98], [0, N + 0.8]);
+  useMotionValueEvent(fi, "change", (v) => setFv(Math.max(0, v)));
+
+  const navOp  = useTransform(fi, [0, 0.3], [1, 0]);
+  const exitOp = useTransform(fi, [N - 0.2, N + 0.35], [0, 1]);
+  const countOp = useTransform(fi, [0, 0.2, N - 0.4, N], [0, 1, 1, 0]);
+  const scrollOp = useTransform(fi, [0, 0.1, 0.55, 0.7], [1, 1, 1, 0]);
+
+  return (
+    <div ref={ref} style={{ height: "950vh" }}>
+      <div className="sticky top-0 h-[100dvh] overflow-hidden" style={{ background: "#0c0905" }}>
+
+        {/* Photos */}
+        {SCENES.map((s, i) => <PhotoLayer key={s.src} scene={s} i={i} fi={fi} />)}
+
+        {/* Titles */}
+        {SCENES.map((s, i) => <TitleLayer key={`t${i}`} scene={s} i={i} fi={fi} />)}
+
+        {/* Navbar */}
+        <motion.nav
+          style={{ opacity: navOp }}
+          className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-6 sm:px-10 py-5 pointer-events-none"
+        >
+          <span className="font-display italic" style={{ fontSize: "1.2rem", color: "#f0ece6", fontWeight: 300 }}>
+            Roy Papazian
+          </span>
+          <span className="text-[11px] uppercase tracking-[0.22em]" style={{ color: "rgba(201,169,110,0.6)" }}>
+            Achrafieh · Beirut
+          </span>
+        </motion.nav>
+
+        {/* Scene counter */}
+        <motion.div
+          style={{ opacity: countOp }}
+          className="absolute bottom-7 right-7 z-50 pointer-events-none"
+        >
+          <span className="text-[10px] font-mono tabular-nums" style={{ color: "rgba(201,169,110,0.55)" }}>
+            {String(Math.min(Math.floor(fv) + 1, N)).padStart(2, "0")} / {String(N).padStart(2, "0")}
+          </span>
+        </motion.div>
+
+        {/* Scroll nudge */}
+        <motion.div
+          style={{ opacity: scrollOp }}
+          className="absolute bottom-7 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none"
+        >
+          <span className="text-[9px] uppercase tracking-[0.25em]" style={{ color: "rgba(240,236,230,0.35)" }}>Scroll</span>
           <motion.div
-            className="h-full origin-left"
-            style={{ scaleX: scrollYProgress, background: "rgba(201,169,110,0.5)" }}
+            animate={{ y: [0, 7, 0] }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+            className="w-px h-5"
+            style={{ background: "linear-gradient(to bottom, rgba(201,169,110,0.6), transparent)" }}
           />
-        </div>
+        </motion.div>
+
+        {/* Exit overlay */}
+        <motion.div
+          style={{ opacity: exitOp }}
+          className="absolute inset-0 z-[60] flex flex-col items-center justify-center text-center px-6"
+          aria-hidden={fv < N - 0.3 ? true : undefined}
+        >
+          <div className="absolute inset-0 pointer-events-none" style={{ background: "rgba(12,9,5,0.9)" }} />
+
+          <div className="relative z-10 flex flex-col items-center gap-6">
+            <div className="w-10 h-px" style={{ background: "rgba(201,169,110,0.4)" }} />
+
+            <h2
+              className="font-display italic leading-[1.05]"
+              style={{ fontSize: "clamp(2.4rem,6vw,5rem)", color: "#f0ece6", fontWeight: 300 }}
+            >
+              Ready to experience<br />this in person?
+            </h2>
+
+            <p className="text-[13px] tracking-wide" style={{ color: "rgba(240,236,230,0.4)" }}>
+              Beydoun Street, Al Saadeh Building — Achrafieh, Beirut
+            </p>
+
+            <motion.a
+              href="#reserve"
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.97 }}
+              className="flex items-center gap-2.5 text-[12px] rounded-full pl-3 pr-6 py-3 mt-1 tracking-wider transition-colors"
+              style={{
+                border: "1px solid rgba(201,169,110,0.4)",
+                color: "#c9a96e",
+                background: "rgba(201,169,110,0.07)",
+              }}
+            >
+              <div className="p-1.5 rounded-full" style={{ background: "rgba(201,169,110,0.12)" }}>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </div>
+              Reserve your visit
+            </motion.a>
+          </div>
+        </motion.div>
 
       </div>
     </div>
