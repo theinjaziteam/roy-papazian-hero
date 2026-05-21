@@ -72,8 +72,8 @@ export default function Hero() {
           style={{ opacity: navOp }}
           className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between px-8 sm:px-12 py-7"
         >
-          <span className="font-display italic" style={{ fontSize: "1.1rem", color: "#f0ece6", fontWeight: 300 }}>
-            Roy Papazian
+          <span className="font-display" style={{ fontSize: "1.15rem", color: "#f0ece6", fontWeight: 400, letterSpacing: "0.04em" }}>
+            ROY PAPAZIAN
           </span>
           <span className="text-[10px] uppercase tracking-[0.22em]" style={{ color: "rgba(240,236,230,0.45)" }}>
             Achrafieh · Beirut
@@ -83,7 +83,7 @@ export default function Hero() {
         {/* ── Text — top left ─────────────────────────────────────────── */}
         <div
           className="absolute z-10"
-          style={{ top: "clamp(90px, 14vh, 140px)", left: "clamp(32px, 6vw, 80px)", maxWidth: "clamp(260px, 36vw, 480px)" }}
+          style={{ top: "clamp(60px, 7vh, 90px)", left: "clamp(32px, 6vw, 80px)", maxWidth: "clamp(300px, 52vw, 680px)" }}
         >
           <AnimatePresence mode="wait">
             <motion.div
@@ -113,12 +113,13 @@ export default function Hero() {
                       initial={{ y: "110%" }}
                       animate={{ y: "0%" }}
                       transition={{ duration: 0.7, delay: 0.08 + li * 0.09, ease: [0.16, 1, 0.3, 1] }}
-                      className="font-display italic block"
+                      className="font-display block"
                       style={{
-                        fontSize: "clamp(1.55rem, 2.6vw, 2.4rem)",
+                        fontSize: "clamp(2.6rem, 4.8vw, 5rem)",
                         color: "#f0ece6",
-                        fontWeight: 300,
-                        lineHeight: 1.15,
+                        fontWeight: 400,
+                        lineHeight: 1.05,
+                        letterSpacing: "0.01em",
                       }}
                     >
                       {line}
@@ -169,8 +170,8 @@ export default function Hero() {
             <div style={{ width: "36px", height: "1px", background: "rgba(60,35,20,0.22)" }} />
 
             <h2
-              className="font-display italic"
-              style={{ fontSize: "clamp(2.2rem, 5vw, 4.2rem)", color: "rgba(60,35,20,0.88)", fontWeight: 300, lineHeight: 1.08 }}
+              className="font-display"
+              style={{ fontSize: "clamp(2.4rem, 5vw, 4.5rem)", color: "rgba(60,35,20,0.88)", fontWeight: 400, lineHeight: 1.05, letterSpacing: "0.01em" }}
             >
               Ready to experience<br />this in person?
             </h2>

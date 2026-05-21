@@ -19,8 +19,8 @@ export default function Manifesto() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-80px" }}
         transition={{ duration: 0.9, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-        className="font-display italic leading-[1.2]"
-        style={{ fontSize: "clamp(1.75rem,3.8vw,3rem)", color: "rgba(60,35,20,0.88)", fontWeight: 300 }}
+        className="font-display leading-[1.1]"
+        style={{ fontSize: "clamp(2rem,4vw,3.5rem)", color: "rgba(60,35,20,0.88)", fontWeight: 400, letterSpacing: "0.01em" }}
       >
         A haircut is not maintenance —<br />
         it is a statement. Every client<br />
