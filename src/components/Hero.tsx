@@ -1,237 +1,166 @@
-import { useRef, useState } from "react";
-import {
-  motion,
-  AnimatePresence,
-  useScroll,
-  useTransform,
-  useMotionValueEvent,
-} from "motion/react";
-import Navbar from "./Navbar";
-import HeroBadge from "./HeroBadge";
-import BottomLeftCard from "./BottomLeftCard";
-import BottomRightCorner from "./BottomRightCorner";
+import { useRef, useState, useEffect } from "react";
+import { motion, useScroll, useTransform } from "motion/react";
+import { ArrowUpRight } from "lucide-react";
 
-// ─── Scene definitions ────────────────────────────────────────────────────────
 const SCENES = [
-  {
-    src: "/shots/s1.png",
-    num: "01",
-    title: ["The", "Entrance"],
-    sub: null,
-  },
-  {
-    src: "/shots/s2.png",
-    num: "02",
-    title: ["The", "Studio"],
-    sub: null,
-  },
-  {
-    src: "/shots/s3.png",
-    num: "03",
-    title: ["Our", "Collection"],
-    sub: null,
-  },
-  {
-    src: "/shots/s4.png",
-    num: "04",
-    title: ["Curated", "Products"],
-    sub: null,
-  },
-  {
-    src: "/shots/s5.png",
-    num: "05",
-    title: ["The New", "Wing"],
-    sub: null,
-  },
-  {
-    src: "/shots/s6.png",
-    num: "06",
-    title: ["The", "Floor"],
-    sub: null,
-  },
-  {
-    src: "/shots/s7.png",
-    num: "07",
-    title: ["The", "Detail"],
-    sub: "Craftsmanship you can feel",
-  },
-  {
-    src: "/shots/s8.png",
-    num: "08",
-    title: ["Colour", "Bar"],
-    sub: "Where transformation begins",
-  },
+  { src: "/shots/s1.png", num: "01", title: "The Entrance" },
+  { src: "/shots/s2.png", num: "02", title: "The Studio" },
+  { src: "/shots/s3.png", num: "03", title: "Our Collection" },
+  { src: "/shots/s4.png", num: "04", title: "Curated Products" },
+  { src: "/shots/s5.png", num: "05", title: "The New Wing" },
+  { src: "/shots/s6.png", num: "06", title: "The Floor" },
+  { src: "/shots/s7.png", num: "07", title: "The Detail" },
+  { src: "/shots/s8.png", num: "08", title: "Colour Bar" },
 ];
-
-const N = SCENES.length;
-// 85% of total scroll is the walkthrough, last 15% reveals main hero copy
-const SEQ_END = 0.84;
 
 export default function Hero() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [idx, setIdx] = useState(0);
-  const [heroPhase, setHeroPhase] = useState(false);
+  const stripRef = useRef<HTMLDivElement>(null);
+  const [xEnd, setXEnd] = useState(-3400);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end end"],
   });
 
-  // Float index: 0 → N-1 across the sequence
-  const floatIdx = useTransform(scrollYProgress, [0, SEQ_END], [0, N - 1]);
-  useMotionValueEvent(floatIdx, "change", (v) =>
-    setIdx(Math.min(Math.round(Math.max(v, 0)), N - 1))
-  );
+  // Measure the strip width after mount so translation is exact
+  useEffect(() => {
+    const measure = () => {
+      if (!stripRef.current) return;
+      const stripW = stripRef.current.scrollWidth;
+      const vpW = window.innerWidth;
+      // End position: last photo right edge sits ~40px from right
+      setXEnd(-(stripW - vpW + 40));
+    };
+    requestAnimationFrame(measure);
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
 
-  // Hero copy phase
-  useMotionValueEvent(scrollYProgress, "change", (v) =>
-    setHeroPhase(v > SEQ_END - 0.04)
-  );
+  // Strip: starts with 40px left offset, ends fully scrolled
+  const x = useTransform(scrollYProgress, [0.04, 0.94], [40, xEnd]);
 
-  // Main hero content fade-in (title + subtext + cards)
-  const heroOpacity = useTransform(scrollYProgress, [SEQ_END - 0.04, SEQ_END + 0.1], [0, 1]);
-  const heroY = useTransform(scrollYProgress, [SEQ_END - 0.04, SEQ_END + 0.1], [32, 0]);
-
-  // Scene title fades out as we enter hero phase
-  const sceneOpacity = useTransform(scrollYProgress, [SEQ_END - 0.08, SEQ_END], [1, 0]);
-
-  // Vertical progress bar on the right
-  const barHeight = useTransform(scrollYProgress, [0, SEQ_END], ["0%", "100%"]);
+  // Headline words stagger on load
+  const headlineWords = ["Roy", "Papazian"];
 
   return (
-    // 550vh — ~60vh per scene feels deliberate, not rushed
-    <div ref={containerRef} style={{ height: "550vh" }}>
-      <div className="sticky top-0 h-[100dvh] p-3 sm:p-4 pb-0 flex flex-col">
-        <section className="relative flex-1 flex flex-col overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] md:rounded-[3.5rem]">
+    // 580vh gives ~72vh per photo — deliberate, unhurried pace
+    <div ref={containerRef} style={{ height: "580vh" }}>
+      <div className="sticky top-0 h-[100dvh] bg-[#f0ece6] overflow-hidden flex flex-col">
 
-          {/* ── Photos (stacked, CSS-crossfaded) ───────────────────── */}
-          {SCENES.map((scene, i) => (
-            <img
-              key={scene.src}
-              src={scene.src}
-              alt={scene.title.join(" ")}
-              className="absolute inset-0 w-full h-full object-cover object-center select-none"
-              style={{
-                // Inactive: zoomed in slightly — zooms back to 1 when you "arrive"
-                opacity: i === idx ? 1 : 0,
-                transform: i === idx ? "scale(1.0)" : "scale(1.06)",
-                transition: "opacity 0.6s cubic-bezier(0.4,0,0.2,1), transform 0.6s cubic-bezier(0.4,0,0.2,1)",
-                zIndex: i === idx ? 2 : 1,
-              }}
-              draggable={false}
-            />
-          ))}
-
-          {/* Gradient: strong at bottom for title legibility */}
-          <div className="absolute inset-0 z-10 pointer-events-none bg-gradient-to-b from-black/25 via-transparent via-40% to-black/75" />
-
-          {/* ── Scene title (AnimatePresence crossfade per scene) ────── */}
-          <motion.div
-            className="absolute bottom-0 left-0 right-0 z-20 px-7 sm:px-10 pb-8 sm:pb-10 pointer-events-none"
-            style={{ opacity: sceneOpacity }}
+        {/* ── Navbar ──────────────────────────────────────────────── */}
+        <nav className="flex items-center justify-between px-6 sm:px-10 py-5 shrink-0">
+          <span className="text-[13px] tracking-tight text-[rgba(60,35,20,0.5)]">
+            Achrafieh · Beirut
+          </span>
+          <ul className="hidden md:flex items-center gap-8 text-[13px] text-[rgba(60,35,20,0.7)]">
+            {["Services", "Colour", "Spa", "Gallery"].map((item) => (
+              <li key={item} className="cursor-pointer hover:text-[rgba(60,35,20,1)] transition-colors">
+                {item}
+              </li>
+            ))}
+          </ul>
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
+            className="flex items-center gap-2 bg-[rgba(60,35,20,0.9)] text-white text-[12px] rounded-full pl-2 pr-4 py-2 hover:bg-[rgba(60,35,20,1)] transition-colors"
           >
-            <AnimatePresence mode="wait">
-              <motion.div key={idx}>
-                {/* Scene number */}
-                <motion.p
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.3, ease: "easeOut" }}
-                  className="text-[11px] text-white/50 uppercase tracking-[0.28em] font-mono mb-3"
-                >
-                  {SCENES[idx].num} — {N.toString().padStart(2, "0")}
-                </motion.p>
+            <div className="bg-white/20 p-1 rounded-full">
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </div>
+            Book Now
+          </motion.button>
+        </nav>
 
-                {/* Main title — each line clips from below */}
-                <div className="overflow-hidden">
-                  {SCENES[idx].title.map((line, li) => (
-                    <div key={line + li} className="overflow-hidden">
-                      <motion.h2
-                        initial={{ y: "110%" }}
-                        animate={{ y: "0%" }}
-                        exit={{ y: "-30%", opacity: 0 }}
-                        transition={{
-                          duration: 0.52,
-                          delay: li * 0.06,
-                          ease: [0.16, 1, 0.3, 1],
-                        }}
-                        className="block text-[clamp(2.8rem,7.5vw,5.8rem)] font-normal tracking-[-0.02em] text-white leading-[0.96]"
-                      >
-                        {line}
-                      </motion.h2>
-                    </div>
-                  ))}
+        {/* ── Headline ─────────────────────────────────────────────── */}
+        <div className="px-6 sm:px-10 pb-5 sm:pb-7 shrink-0">
+          <div className="overflow-hidden">
+            <motion.h1
+              initial={{ y: "100%" }}
+              animate={{ y: "0%" }}
+              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+              className="text-[clamp(2.8rem,7vw,6rem)] font-normal tracking-[-0.03em] text-[rgba(60,35,20,0.95)] leading-[0.95]"
+            >
+              {headlineWords.join(" ")}
+            </motion.h1>
+          </div>
+          <div className="overflow-hidden">
+            <motion.p
+              initial={{ y: "100%" }}
+              animate={{ y: "0%" }}
+              transition={{ duration: 0.7, delay: 0.07, ease: [0.16, 1, 0.3, 1] }}
+              className="text-[clamp(2.8rem,7vw,6rem)] font-normal tracking-[-0.03em] text-[rgba(60,35,20,0.28)] leading-[0.95]"
+            >
+              Hair & Spa.
+            </motion.p>
+          </div>
+        </div>
+
+        {/* ── Horizontal photo strip ────────────────────────────────── */}
+        <div className="flex-1 overflow-hidden relative min-h-0">
+          <motion.div
+            ref={stripRef}
+            className="absolute inset-0 flex items-start gap-3 sm:gap-4 pt-1"
+            style={{ x }}
+          >
+            {SCENES.map((scene) => (
+              <div
+                key={scene.src}
+                className="shrink-0 flex flex-col gap-2.5 w-[76vw] sm:w-[42vw] md:w-[36vw]"
+              >
+                {/* Photo — height fills the strip area minus label */}
+                <div
+                  className="rounded-xl sm:rounded-2xl overflow-hidden w-full bg-[rgba(60,35,20,0.06)]"
+                  style={{ height: "calc(100dvh - 260px)" }}
+                >
+                  <img
+                    src={scene.src}
+                    alt={scene.title}
+                    className="w-full h-full object-cover object-center"
+                    draggable={false}
+                  />
                 </div>
 
-                {/* Subtitle */}
-                {SCENES[idx].sub && (
-                  <motion.p
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.4, delay: 0.2, ease: "easeOut" }}
-                    className="mt-3 text-[13px] sm:text-[14px] text-white/55 tracking-wide"
-                  >
-                    {SCENES[idx].sub}
-                  </motion.p>
-                )}
-              </motion.div>
-            </AnimatePresence>
+                {/* Label row */}
+                <div className="flex items-center gap-3 px-0.5">
+                  <span className="text-[10px] font-mono text-[rgba(60,35,20,0.3)] tracking-widest tabular-nums">
+                    {scene.num}
+                  </span>
+                  <span className="w-px h-3 bg-[rgba(60,35,20,0.2)]" />
+                  <span className="text-[14px] sm:text-[15px] text-[rgba(60,35,20,0.8)] tracking-tight">
+                    {scene.title}
+                  </span>
+                </div>
+              </div>
+            ))}
+
+            {/* End card — CTA */}
+            <div className="shrink-0 w-[76vw] sm:w-[42vw] md:w-[36vw] flex flex-col justify-center items-start gap-5 px-4">
+              <p className="text-[clamp(1.6rem,3.5vw,2.8rem)] font-normal tracking-tight text-[rgba(60,35,20,0.9)] leading-[1.1]">
+                Ready to experience it<br />in person?
+              </p>
+              <motion.button
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                className="flex items-center gap-3 border border-[rgba(60,35,20,0.25)] text-[rgba(60,35,20,0.85)] text-[13px] rounded-full pl-2.5 pr-5 py-2.5 hover:border-[rgba(60,35,20,0.6)] transition-colors"
+              >
+                <div className="bg-[rgba(60,35,20,0.08)] p-1 rounded-full">
+                  <ArrowUpRight className="w-4 h-4 text-[rgba(60,35,20,0.7)]" />
+                </div>
+                Book an appointment
+              </motion.button>
+            </div>
           </motion.div>
+        </div>
 
-          {/* ── Vertical progress bar (right edge) ─────────────────── */}
-          <div className="absolute right-4 top-1/4 bottom-1/4 z-20 w-px bg-white/15 pointer-events-none">
-            <motion.div
-              className="w-full bg-white/60 rounded-full origin-top"
-              style={{ height: barHeight }}
-            />
-          </div>
-
-          {/* ── Main hero content (Navbar + headline + cards) ─────── */}
+        {/* ── Scroll progress line ──────────────────────────────────── */}
+        <div className="shrink-0 h-px mx-6 sm:mx-10 mb-4 bg-[rgba(60,35,20,0.08)] overflow-hidden">
           <motion.div
-            className="relative z-30 flex flex-col flex-1"
-            style={{
-              opacity: heroOpacity,
-              y: heroY,
-              pointerEvents: heroPhase ? "auto" : "none",
-            }}
-          >
-            <Navbar />
+            className="h-full bg-[rgba(60,35,20,0.35)] origin-left"
+            style={{ scaleX: scrollYProgress }}
+          />
+        </div>
 
-            <div className="flex-1 flex flex-col items-center justify-center px-5 sm:px-8 text-center -mt-12 sm:-mt-16">
-              <HeroBadge />
-
-              <motion.h1
-                initial={{ opacity: 0, y: 28 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.75, delay: 0.1, ease: [0.25, 0.1, 0.25, 1] }}
-                className="mt-3 text-[clamp(2.6rem,9vw,6.5rem)] font-normal tracking-[-0.02em] text-white leading-[1.04]"
-              >
-                Timeless Hair.
-                <br />
-                Elevated.
-              </motion.h1>
-
-              <motion.p
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.22, ease: [0.25, 0.1, 0.25, 1] }}
-                className="mt-4 sm:mt-5 text-[clamp(0.8rem,1.8vw,1.05rem)] font-normal text-white/70 max-w-[22rem] sm:max-w-sm md:max-w-md leading-relaxed"
-              >
-                Custom colour, precision cuts &amp; spa treatments —
-                <br className="hidden sm:block" />
-                crafted for you in the heart of Beirut.
-              </motion.p>
-            </div>
-
-            <div className="relative h-28 sm:h-32 md:h-36 lg:h-40 shrink-0">
-              <BottomLeftCard />
-              <BottomRightCorner />
-            </div>
-          </motion.div>
-
-        </section>
       </div>
     </div>
   );
